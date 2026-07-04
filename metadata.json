@@ -1,0 +1,6 @@
+{
+  "name": "Resume Builder",
+  "description": "Professional AI-powered resume and CV builder with ATS scoring, custom styling, cover letter generation, and high-resolution PDF download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ResuAI Pro - Professional AI Resume Builder</title>
+    <script>
+      (function() {
+        var targets = [];
+        try {
+          if (typeof globalThis !== 'undefined') targets.push(globalThis);
+          if (typeof window !== 'undefined') targets.push(window);
+          if (typeof self !== 'undefined') targets.push(self);
+        } catch (e) {}
+
+        // Remove duplicates
+        targets = targets.filter(function(item, pos, self) {
+          return self.indexOf(item) === pos && item !== null;
+        });
+
+        // 1. Ensure FormData exists and has FormData.prototype.keys defined on all targets
+        targets.forEach(function(target) {
+          try {
+            if (typeof target.FormData === 'undefined') {
+              target.FormData = function FormData() {};
+            }
+            if (target.FormData && !target.FormData.prototype.keys) {
+              target.FormData.prototype.keys = function() {
+                return {
+                  next: function() {
+                    return { done: true, value: undefined };
+                  }
+                };
+              };
+            }
+          } catch (e) {
+            console.warn('Failed to patch FormData on target:', e);
+          }
+        });
+
+        // 2. Intercept Request and fetch to return undefined when called from polyfills
+        targets.forEach(function(target) {
+          try {
+            if (target.Request) {
+              var originalRequest = target.Request;
+              Object.defineProperty(target, 'Request', {
+                get: function() {
+                  try {
+                    throw new Error();
+                  } catch (e) {
+                    var stack = e.stack || '';
+                    if (
+                      stack.indexOf('formdata') !== -1 || 
+                      stack.indexOf('FormData') !== -1 || 
+                      stack.indexOf('polyfill') !== -1 ||
+                      stack.indexOf('esm.min.js') !== -1
+                    ) {
+                      return undefined;
+                    }
+                  }
+                  return originalRequest;
+                },
+                set: function(val) {
+                  originalRequest = val;
+                },
+                configurable: true,
+                enumerable: true
+              });
+            }
+          } catch (e) {
+            console.warn('Failed to intercept Request on target:', e);
+          }
+
+          try {
+            if (target.fetch) {
+              var originalFetch = target.fetch;
+              Object.defineProperty(target, 'fetch', {
+                get: function() {
+                  try {
+                    throw new Error();
+                  } catch (e) {
+                    var stack = e.stack || '';
+                    if (
+                      stack.indexOf('formdata') !== -1 || 
+                      stack.indexOf('FormData') !== -1 || 
+                      stack.indexOf('polyfill') !== -1 ||
+                      stack.indexOf('esm.min.js') !== -1
+                    ) {
+                      return undefined;
+                    }
+                  }
+                  return originalFetch;
+                },
+                set: function(val) {
+                  originalFetch = val;
+                },
+                configurable: true,
+                enumerable: true
+              });
+            }
+          } catch (e) {
+            // Try on prototype
+            try {
+              var proto = Object.getPrototypeOf(target);
+              if (proto && proto.fetch) {
+                var originalProtoFetch = proto.fetch;
+                Object.defineProperty(proto, 'fetch', {
+                  get: function() {
+                    try {
+                      throw new Error();
+                    } catch (e) {
+                      var stack = e.stack || '';
+                      if (
+                        stack.indexOf('formdata') !== -1 || 
+                        stack.indexOf('FormData') !== -1 || 
+                        stack.indexOf('polyfill') !== -1 ||
+                        stack.indexOf('esm.min.js') !== -1
+                      ) {
+                        return undefined;
+                      }
+                    }
+                    return originalProtoFetch;
+                  },
+                  set: function(val) {
+                    originalProtoFetch = val;
+                  },
+                  configurable: true,
+                  enumerable: true
+                });
+              }
+            } catch (protoErr) {
+              console.warn('Failed to intercept fetch on target and prototype:', e, protoErr);
+            }
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
